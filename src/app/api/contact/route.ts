@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { contactConfig } from "@/lib/contact-config";
+import { verifyHuman } from "@/lib/turnstile";
 
 const maximumBytes = 15000;
 const windowMs = 10 * 60 * 1000;
@@ -69,6 +70,11 @@ export async function POST(req: NextRequest) {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
   if (attempts.size >= 10000 || !allowAttempt(`ip:${ip}`, 30, now) || !allowAttempt(`email:${email.toLowerCase()}`, 5, now)) {
     return json({ error: "Too many messages. Please try again in 10 minutes or call 218.591.2200." }, 429);
+  }
+
+  const hostname = new URL(req.url).hostname;
+  if (!await verifyHuman(body.humanToken, hostname)) {
+    return json({ error: "Human verification failed or expired. Please complete it again and resend." }, 403);
   }
 
   try {
