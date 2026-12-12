@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import "./globals.css";
+import { homeTitle, homeDescription, indexingEnabled } from "@/lib/seo";
 export const metadata: Metadata = {
-  title: "All Things Tile | Duluth, MN Area Custom Tile Installations",
-  description: "Custom tile installations, flooring, kitchen and bathroom remodeling by David Bond in Duluth, Minnesota.",
-  robots: { index: false, follow: false }, icons: { icon: "/favicon.png" }
+  title: homeTitle,
+  description: homeDescription,
+  robots: { index: indexingEnabled, follow: indexingEnabled, googleBot: { index: indexingEnabled, follow: indexingEnabled, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } }, icons: { icon: "/favicon.png" },
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION || undefined },
 };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body><a href="#main-content" className="skip-link">Skip to content</a><SiteHeader />{children}<SiteFooter /><div className="preview-ribbon">Development preview · Existing website unchanged</div></body></html>;
+  return <html lang="en"><body><a href="#main-content" className="skip-link">Skip to content</a><SiteHeader />{children}<SiteFooter />{!indexingEnabled && <div className="preview-ribbon">Development preview · Existing website unchanged</div>}</body></html>;
 }
