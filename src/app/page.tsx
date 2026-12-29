@@ -2,6 +2,8 @@ import { getFeed } from "@/lib/feed";
 import { FacebookFeed } from "@/components/facebook-feed";
 import { homeTitle, homeDescription, pageMetadata } from "@/lib/seo";
 import { SeoSchema } from "@/components/seo-schema";
+// Facebook media URLs expire; obtain fresh URLs for each page request.
+export const dynamic = "force-dynamic";
 export const metadata = pageMetadata(homeTitle, "/", homeDescription);
 export default async function Home() {
   const feed = await getFeed();

@@ -6,7 +6,9 @@ import { FacebookIcon } from "./site-header";
 
 const pageUrl = "https://www.facebook.com/allthingstile/";
 function dateLabel(date: string) {
-  return new Intl.DateTimeFormat("en-US", { month: "short", day: "2-digit", year: "numeric", timeZone: "UTC" }).format(new Date(date));
+  const [year, month, day] = date.slice(0, 10).split("-");
+  const names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return `${names[Number(month) - 1]} ${day}, ${year}`;
 }
 function Counts({ post }: { post: Post }) {
   return <div className="engagement">
@@ -54,7 +56,7 @@ function PostViewer({ posts, initialPost, initialImage, onClose }: { posts: Post
   }}>
     <button className="close-dialog" onClick={onClose} aria-label="Close post" autoFocus><X /></button>
     <div className="viewer-layout"><div className="viewer-image">
-      {media ? media.type === "video" ? <video key={media.src} src={media.src} poster={media.poster} controls /> : <img key={media.src} src={media.src} alt={media.alt} /> : <p>This photo was unavailable in the preview snapshot.<br /><a href={post.permalink} target="_blank" rel="noreferrer">View the original post on Facebook</a></p>}
+      {media ? media.type === "video" ? <video key={media.src} src={media.src} poster={media.poster} controls /> : <img key={media.src} src={media.src} alt={media.alt} /> : <p>This media is currently unavailable.<br /><a href={post.permalink} target="_blank" rel="noreferrer">View the original post on Facebook</a></p>}
       {post.media.length > 1 && <><button className="image-prev" aria-label="Previous image" disabled={imageIndex === 0} onClick={() => setImageIndex(i => i - 1)}><ChevronLeft /></button><button className="image-next" aria-label="Next image" disabled={imageIndex === post.media.length - 1} onClick={() => setImageIndex(i => i + 1)}><ChevronRight /></button><div className="image-dots">{post.media.map((m, i) => <button key={m.src} aria-label={`Show image ${i + 1} of ${post.media.length}`} aria-current={i === imageIndex ? "true" : undefined} onClick={() => setImageIndex(i)} />)}</div><span className="image-counter">{imageIndex + 1} / {post.media.length}</span></>}
     </div><div className="viewer-details"><header className="post-header"><div><a href={pageUrl} target="_blank" rel="noreferrer">ALL THINGS TILE</a><time dateTime={post.posted_on}>{dateLabel(post.posted_on)}</time></div></header><p>{post.message}</p><Counts post={post} /><div className="viewer-links"><a href={post.permalink} target="_blank" rel="noreferrer">View On Facebook</a><ShareButton post={post} /></div><div className="post-navigation"><button aria-label="Previous post" onClick={() => changePost(-1)}><ChevronLeft /> Previous post</button><button aria-label="Next post" onClick={() => changePost(1)}>Next post <ChevronRight /></button></div></div></div>
   </dialog>;
@@ -74,11 +76,12 @@ export function FacebookFeed({ feed }: { feed: Feed }) {
   const visible = matches.slice(0, limit);
   const snapshot = feed.posts.some(p => p.source === "preview_snapshot");
   return <section className="facebook-feed" aria-label="All Things Tile Facebook posts">
-    <div className="feed-header"><div className="feed-profile"><h1><a href={pageUrl} target="_blank" rel="noreferrer">ALL THINGS TILE</a></h1><a className="feed-handle" href={pageUrl} target="_blank" rel="noreferrer">@allthingstile</a><p className="following">15 Following</p><p>Tile installation and carpentry, custom flooring, bathroom and kitchen remodeling, property management/maintenance and handyman services available.</p><a href="https://www.allthingstile.net/" target="_blank" rel="noreferrer">allthingstile.net</a></div><div className="feed-actions"><label className="feed-search"><Search size={17} /><span className="sr-only">Search posts</span><input type="search" value={query} onChange={e => { setQuery(e.target.value); setLimit(10); }} placeholder="Search..." /></label><a className="facebook-follow" href={pageUrl} target="_blank" rel="noreferrer"><FacebookIcon />Like Us On Facebook</a></div></div>
+    <div className="feed-header"><div className="feed-profile"><h1><a href={pageUrl} target="_blank" rel="noreferrer">ALL THINGS TILE</a></h1><a className="feed-handle" href={pageUrl} target="_blank" rel="noreferrer">@allthingstile</a><p>Tile installation and carpentry, custom flooring, bathroom and kitchen remodeling, property management/maintenance and handyman services available.</p><a href="https://www.allthingstile.net/" target="_blank" rel="noreferrer">allthingstile.net</a></div><div className="feed-actions"><label className="feed-search"><Search size={17} /><span className="sr-only">Search posts</span><input type="search" value={query} onChange={e => { setQuery(e.target.value); setLimit(10); }} placeholder="Search..." /></label><a className="facebook-follow" href={pageUrl} target="_blank" rel="noreferrer"><FacebookIcon />Like Us On Facebook</a></div></div>
     {(snapshot || feed.warning) && <p className="feed-preview-note">{feed.warning || "Preview: saved public posts from November 3, 2026. Automatic Facebook updates are not connected yet."}</p>}
     <div className="posts-grid" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>{Array.from({ length: columns }, (_, column) => <div className="posts-column" key={column}>{visible.map((post, i) => i % columns === column ? <PostCard key={post.id} post={post} onOpen={image => setViewer({ post: i, image })} /> : null)}</div>)}</div>
     {!matches.length && <p className="empty-posts" role="status">{query ? <>No posts match “{query}”. <button className="text-button" onClick={() => setQuery("")}>Clear search</button></> : <>No posts to display yet. <a href={pageUrl} target="_blank" rel="noreferrer">Visit All Things Tile on Facebook</a></>}</p>}
     {matches.length > limit && <button className="load-more" onClick={() => setLimit(n => n + 10)}>Load more posts</button>}
+    {!query && feed.posts.length >= 100 && <p className="search-count">Showing the latest 100 posts. <a href={pageUrl} target="_blank" rel="noreferrer">View older projects on Facebook</a></p>}
     {query && <p className="search-count" role="status">{matches.length} matching {matches.length === 1 ? "post" : "posts"}</p>}
     {viewer && <PostViewer posts={visible} initialPost={viewer.post} initialImage={viewer.image} onClose={() => setViewer(null)} />}
   </section>;

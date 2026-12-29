@@ -4,6 +4,8 @@ const config: NextConfig = {
   poweredByHeader: false,
   async redirects() {
     return [
+    { source: "/all-things-tile", destination: "/", permanent: true },
+    { source: "/Default.html", destination: "/", permanent: true },
     {
         "source": "/sitemap_index.xml",
         "destination": "/sitemap.xml",

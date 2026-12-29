@@ -11,6 +11,7 @@ test('preserved pages have canonical URLs, titles and preview exclusions', async
     ['/2017/06/28/wordpress-resources-at-siteground/', 'WordPress Resources at SiteGround - All Things Tile'],
     ['/category/uncategorized/', 'Uncategorized Archives - All Things Tile'],
     ['/author/mhuebsch/', 'mhuebsch, Author at All Things Tile'],
+    ['/project/', 'Projects Archive - All Things Tile'],
   ]) {
     const res = await fetch(base + path);
     assert.equal(res.status, 200, path);
@@ -32,6 +33,7 @@ test('preserved pages have canonical URLs, titles and preview exclusions', async
 test('legacy image and numeric links reach specific preserved destinations without loops', async () => {
   for (const [path, target] of [
     ['/all-things-tile/shower-tile/', '/wp-content/uploads/2017/07/Shower-tile.jpg'],
+    ['/all-things-tile/', '/'], ['/Default.html', '/'],
     ['/?page_id=71', '/'], ['/?page_id=86', '/about/'], ['/?page_id=102', '/contact/'],
     ['/?p=1', '/2017/06/28/wordpress-resources-at-siteground/'],
   ]) {

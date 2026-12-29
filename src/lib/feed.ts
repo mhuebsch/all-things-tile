@@ -54,7 +54,7 @@ export async function getFeed(): Promise<Feed> {
       for (let page = 0; page < 10 && posts.length < 100; page++) {
         const response = await fetch(url, {
           headers: { Authorization: `Bearer ${token}` },
-          next: { revalidate: 900 },
+          cache: "no-store",
           signal,
         });
         if (!response.ok) throw new Error("Facebook request failed");
