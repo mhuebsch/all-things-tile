@@ -6,6 +6,12 @@ const config: NextConfig = {
     return [
     { source: "/all-things-tile", destination: "/", permanent: true },
     { source: "/Default.html", destination: "/", permanent: true },
+    { source: "/post-sitemap.xml", destination: "/sitemap.xml", permanent: true },
+    { source: "/page-sitemap.xml", destination: "/sitemap.xml", permanent: true },
+    { source: "/attachment-sitemap.xml", destination: "/sitemap.xml", permanent: true },
+    { source: "/category-sitemap.xml", destination: "/sitemap.xml", permanent: true },
+    { source: "/author-sitemap.xml", destination: "/sitemap.xml", permanent: true },
+
     {
         "source": "/sitemap_index.xml",
         "destination": "/sitemap.xml",

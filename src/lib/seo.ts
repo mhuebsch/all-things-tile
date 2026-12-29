@@ -28,3 +28,14 @@ export function pageSchema(title: string, path: string, name: string, descriptio
     ] },
   ] };
 }
+
+// WordPress date archives were excluded from search, but their links remain useful.
+export function dateArchiveMetadata(title: string, path: string): Metadata {
+  return {
+    ...pageMetadata(title, path),
+    robots: {
+      index: false, follow: indexingEnabled,
+      googleBot: { index: false, follow: indexingEnabled },
+    },
+  };
+}

@@ -42,10 +42,38 @@ test('legacy image and numeric links reach specific preserved destinations witho
     assert.equal(new URL(response.url).pathname, target);
     assert.equal(new URL(response.url).search, '');
   }
-  for (const path of ['/sitemap_index.xml', '/wp-sitemap.xml']) {
+  for (const path of ['/sitemap_index.xml', '/wp-sitemap.xml', ...['post', 'page', 'attachment', 'category', 'author'].map(name => `/${name}-sitemap.xml`)]) {
     const res = await fetch(base + path);
     assert.equal(new URL(res.url).pathname, '/sitemap.xml');
     assert.equal(res.status, 200);
     assert.ok(!(await res.text()).includes('<loc>'));
   }
+});
+
+
+test('date archives retain their post links and stay excluded from search', async () => {
+  for (const [path, title] of [['/2017/', '2017'], ['/2017/06/', 'June 2017'], ['/2017/06/28/', 'June 28, 2017']]) {
+    const response = await fetch(base + path);
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assert.ok(html.includes(`<title>${title} - All Things Tile</title>`));
+    assert.ok(html.includes(`rel="canonical" href="${origin}${path}"`));
+    assert.match(html, /name="robots" content="noindex, nofollow"/);
+    assert.match(html, /name="googlebot" content="noindex, nofollow"/);
+    assert.ok(html.includes('href="/2017/06/28/wordpress-resources-at-siteground/"'));
+  }
+});
+
+test('RSS preserves the original post date and canonical links', async () => {
+  const response = await fetch(base + '/feed/');
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('content-type'), /application\/rss\+xml/);
+  assert.match(response.headers.get('x-robots-tag'), /noindex/);
+  const xml = await response.text();
+  assert.match(xml, /^<\?xml version="1.0"/);
+  assert.equal((xml.match(/<item>/g) || []).length, 1);
+  assert.ok(xml.includes('<pubDate>Wed, 28 Jun 2017 00:39:23 +0000</pubDate>'));
+  assert.ok(xml.includes(`<guid isPermaLink="true">${origin}/2017/06/28/wordpress-resources-at-siteground/</guid>`));
+  assert.ok(xml.includes('&lt;p&gt;'));
+  assert.ok(!xml.includes('127.0.0.1'));
 });
